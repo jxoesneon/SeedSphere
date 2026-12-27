@@ -57,11 +57,16 @@ function mapEdition(title) {
 
 function extractRemaster(title) {
   const s = String(title || '')
-  // Bounded quantifier prevents polynomial backtracking (fixes CodeQL js/polynomial-redos)
-  const br = s.match(/\[Remaster(?:ed)?[ \t]{0,20}([^\]]{0,128})\]/i)
-  if (br) {
-    const note = (br[1] || '').trim()
-    return { flag: true, note: note || undefined }
+  const lower = s.toLowerCase()
+  const idx = lower.indexOf('[remaster')
+  if (idx !== -1) {
+    let start = idx + '[remaster'.length
+    if (lower.startsWith('ed', start)) start += 2
+    const close = s.indexOf(']', start)
+    if (close !== -1) {
+      const note = s.slice(start, close).trim()
+      return { flag: true, note: note || undefined }
+    }
   }
   const suf = s.match(/Remaster(?:ed)?\s*(4K|1080p|2160p|HDR10\+?|DV|Dolby Vision)?/i)
   if (suf) return { flag: true, note: (suf[1] || '').toUpperCase() || undefined }

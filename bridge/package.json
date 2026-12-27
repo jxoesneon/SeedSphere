@@ -11,21 +11,21 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "hono": "^4.13.16"
+    "hono": "^4.13.26"
   },
   "devDependencies": {
     "@cloudflare/vitest-pool-workers": "^0.16.4",
     "@cloudflare/workers-types": "^5.20260831.1",
-    "@vitest/coverage-v8": "^4.1.0",
+    "@vitest/coverage-v8": "^4.1.12",
     "tsx": "^4.22.3",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.6",
+    "vitest": "^4.1.12",
     "wrangler": "^4.90.1"
   },
   "overrides": {
     "nanoid": ">=5.1.16",
     "undici": ">=8.9.0 <9.0.0",
     "postcss": ">=8.5.23",
-    "sharp": ">=0.35.0"
+    "sharp": ">=0.35.5 <0.36.0"
   }
 }

@@ -1598,7 +1598,7 @@ const aiApiKey = ref('')     // local-only, not serialized
 const aiBaseUrl = ref('')    // local-only, for azure
 const aiAzureApiVersion = ref('2024-06-01') // local-only, for azure
 // LocalStorage keys for AI settings
-const LS_AI_LOCAL = 'seedsphere.ai.local'          // secrets: apiKey, azure base url, api version
+const LS_AI_LOCAL = 'seedsphere.ai.local'          // local endpoint settings: azure base url, api version (never apiKey)
 const LS_AI_STATE = 'seedsphere.ai.state'          // non-secrets: enabled, provider, model, timeouts
 
 const availableAiModels = computed(() => {
@@ -1650,23 +1650,32 @@ watch(aiProvider, (p) => {
   if (!models.includes(aiModel.value)) aiModel.value = models[0]
 })
 
-// Persist local-only AI credentials/settings
+// Persist non-secret local AI endpoint settings (API key stays memory-only)
 // LS_AI_LOCAL declared above; avoid redeclaration
 onMounted(() => {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(LS_AI_LOCAL) || '{}')
-    if (saved && typeof saved === 'object') {
-      if (typeof saved.aiApiKey === 'string') aiApiKey.value = saved.aiApiKey
-      if (typeof saved.aiBaseUrl === 'string') aiBaseUrl.value = saved.aiBaseUrl
-      if (typeof saved.aiAzureApiVersion === 'string') aiAzureApiVersion.value = saved.aiAzureApiVersion
+    const raw = sessionStorage.getItem(LS_AI_LOCAL)
+    if (raw) {
+      const saved = JSON.parse(raw)
+      if (saved && typeof saved === 'object') {
+        if (typeof saved.aiBaseUrl === 'string') aiBaseUrl.value = saved.aiBaseUrl
+        if (typeof saved.aiAzureApiVersion === 'string') aiAzureApiVersion.value = saved.aiAzureApiVersion
+        if ('aiApiKey' in saved) {
+          sessionStorage.setItem(LS_AI_LOCAL, JSON.stringify({
+            aiBaseUrl: aiBaseUrl.value,
+            aiAzureApiVersion: aiAzureApiVersion.value,
+          }))
+        }
+      }
     }
+    const legacyRaw = localStorage.getItem(LS_AI_LOCAL)
+    if (legacyRaw) localStorage.removeItem(LS_AI_LOCAL)
   } catch (_) {}
 })
 
-watch([aiApiKey, aiBaseUrl, aiAzureApiVersion], () => {
+watch([aiBaseUrl, aiAzureApiVersion], () => {
   try {
     sessionStorage.setItem(LS_AI_LOCAL, JSON.stringify({
-      aiApiKey: aiApiKey.value,
       aiBaseUrl: aiBaseUrl.value,
       aiAzureApiVersion: aiAzureApiVersion.value,
     }))

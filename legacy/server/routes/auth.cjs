@@ -115,12 +115,23 @@ router.post('/logout', (req, res) => {
   try { clearSession(res); return res.json({ ok: true }) } catch (e) { return res.status(500).json({ ok: false, error: e.message }) }
 })
 
+function isValidEmail(email) {
+  if (!email || email.length > 254 || /\s/.test(email)) return false
+  const at = email.indexOf('@')
+  if (at < 1 || at > 64 || at !== email.lastIndexOf('@')) return false
+  const domain = email.slice(at + 1)
+  if (domain.length < 3 || domain.length > 253) return false
+  const dot = domain.lastIndexOf('.')
+  if (dot < 1 || dot >= domain.length - 1) return false
+  const tld = domain.slice(dot + 1)
+  return tld.length >= 1 && tld.length <= 63
+}
+
 // Magic Link
 router.post('/magic/start', async (req, res) => {
   try {
     const email = String(req.body?.email || '').trim().toLowerCase()
-    // Safe email validation: bounded groups prevent catastrophic backtracking (fixes CodeQL js/polynomial-redos)
-    if (!email || email.length > 254 || !/^[^\s@]{1,64}@[^\s@]{1,253}\.[^\s@]{1,63}$/.test(email)) return res.status(400).json({ ok: false, error: 'invalid_email' })
+    if (!isValidEmail(email)) return res.status(400).json({ ok: false, error: 'invalid_email' })
     const secret = process.env.AUTH_JWT_SECRET || ''
     if (!secret) return res.status(500).json({ ok: false, error: 'server_not_configured' })
     const jti = uuidv4()
