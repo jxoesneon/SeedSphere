@@ -26,11 +26,16 @@ class AddonService {
 
     // Public Manifest (Default)
     app.get('/manifest.json', _handlePublicManifest);
+    app.get('/configure', _handleConfigureRedirect);
 
     // Variant Manifest (Legacy Experiments)
     app.get(
       '/manifest.variant.<variant>/manifest.json',
       _handleVariantManifest,
+    );
+    app.get(
+      '/manifest.variant.<variant>/configure',
+      (Request req, String variant) => _handleConfigureRedirect(req),
     );
     // Variant Stream
     app.get(
@@ -40,6 +45,7 @@ class AddonService {
 
     // User-Specific Manifest (Thin Client)
     app.get('/u/<userId>/manifest.json', _handleUserManifest);
+    app.get('/u/<userId>/configure', _handleUserConfigureRedirect);
 
     // Catalog Handler (Public)
     app.get('/catalog/<type>/<id>.json', handleCatalog);
@@ -81,6 +87,17 @@ class AddonService {
       {"type": "series", "id": "top", "name": "Swarm Popular"},
     ],
   };
+
+  Response _handleConfigureRedirect(Request req) {
+    final query = req.url.query;
+    return Response.found(
+      query.isEmpty ? '/configure.html' : '/configure.html?$query',
+    );
+  }
+
+  Response _handleUserConfigureRedirect(Request req, String userId) {
+    return Response.found('/configure.html?id=$userId');
+  }
 
   Response _handlePublicManifest(Request req) {
     final manifest = Map<String, dynamic>.from(_baseManifest);

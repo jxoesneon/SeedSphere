@@ -144,6 +144,33 @@ void main() {
       expect(body['name'], contains('(Private)'));
       expect(body['behaviorHints']['configurationRequired'], false);
     });
+
+    test('Public /configure redirects to /configure.html', () async {
+      final req = Request('GET', Uri.parse('http://localhost/configure'));
+      final resp = await service.router(req);
+      expect(resp.statusCode, 302);
+      expect(resp.headers['location'], '/configure.html');
+    });
+
+    test('Public /configure preserves query parameters', () async {
+      final req = Request(
+        'GET',
+        Uri.parse('http://localhost/configure?id=abc123'),
+      );
+      final resp = await service.router(req);
+      expect(resp.statusCode, 302);
+      expect(resp.headers['location'], '/configure.html?id=abc123');
+    });
+
+    test('User /u/<userId>/configure redirects with id query param', () async {
+      final req = Request(
+        'GET',
+        Uri.parse('http://localhost/u/user123/configure'),
+      );
+      final resp = await service.router(req);
+      expect(resp.statusCode, 302);
+      expect(resp.headers['location'], '/configure.html?id=user123');
+    });
   });
 }
 

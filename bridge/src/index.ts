@@ -16,6 +16,15 @@ const clean = (s: string) => (s || "").trim();
 // --- ROUTES ---
 app.get("/manifest.json", (c) => manifest(c));
 app.get("/:config/manifest.json", (c) => manifest(c));
+app.get("/configure", (c) => configureRedirect(c));
+app.get("/:config/configure", (c) => configureRedirect(c));
+
+function configureRedirect(c: any) {
+  const routerUrl = (c.env?.ROUTER_URL || "https://seedsphere.fly.dev").replace(/\/+$/, "");
+  const configStr = c.req.param("config");
+  const qs = configStr ? `?config=${encodeURIComponent(configStr)}` : "";
+  return c.redirect(`${routerUrl}/configure${qs}`, 302);
+}
 
 function manifest(c: any) {
   return c.json({
