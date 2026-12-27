@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: ["swift", "java-kotlin"]
+        language: ["javascript-typescript", "swift", "java-kotlin"]
         # CodeQL supports [ 'c-cpp', 'csharp', 'go', 'java-kotlin', 'javascript-typescript', 'python', 'ruby', 'swift' ]
         # Learn more about CodeQL language support at https://aka.ms/codeql-docs/language-support
 
@@ -42,17 +42,20 @@ jobs:
 
       # --- Flutter/Dart Setup ---
       - uses: subosito/flutter-action@v2
+        if: matrix.language != 'javascript-typescript'
         with:
           channel: "stable"
           cache: true
 
       - uses: actions/setup-java@v6
+        if: matrix.language != 'javascript-typescript'
         with:
           distribution: "zulu"
           java-version: "17"
           cache: "gradle"
 
       - name: Get Flutter Dependencies
+        if: matrix.language != 'javascript-typescript'
         run: |
           cd gardener
           flutter pub get
