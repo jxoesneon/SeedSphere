@@ -16,19 +16,48 @@ function normalizeCodec(s) {
   return s
 }
 
+const SIZE_UNIT_RE = /(TB|TiB|GB|GiB|MB|MiB|KB|KiB)\b/gi
+
 function parseSize(str) {
   try {
-    // Bounded digit quantifier prevents polynomial backtracking (fixes CodeQL js/polynomial-redos)
-    const m = String(str || '').match(/(\d{1,15}(?:\.\d{1,6})?)\s*(TB|TiB|GB|GiB|MB|MiB|KB|KiB)\b/i)
-    if (!m) return { sizeStr: null, sizeBytes: null }
-    const num = parseFloat(m[1])
-    const unit = m[2].toUpperCase()
-    const mult = unit === 'TB' || unit === 'TIB' ? 1024 ** 4
-      : unit === 'GB' || unit === 'GIB' ? 1024 ** 3
-      : unit === 'MB' || unit === 'MIB' ? 1024 ** 2
-      : 1024
-    const sizeBytes = Math.round(num * mult)
-    return { sizeStr: `${num} ${unit.replace('IB','B')}`, sizeBytes }
+    const s = String(str || '')
+    SIZE_UNIT_RE.lastIndex = 0
+    let floor = 0
+    let match
+    while ((match = SIZE_UNIT_RE.exec(s)) !== null) {
+      let end = match.index
+      while (end > floor && /\s/.test(s[end - 1])) end--
+      let pos = end
+      while (pos > floor && s[pos - 1] >= '0' && s[pos - 1] <= '9') pos--
+      if (pos === end) {
+        floor = match.index + match[0].length
+        continue
+      }
+      let numStart = pos
+      if (pos > floor + 1 && s[pos - 1] === '.' && s[pos - 2] >= '0' && s[pos - 2] <= '9') {
+        let intStart = pos - 1
+        while (intStart > floor && s[intStart - 1] >= '0' && s[intStart - 1] <= '9') intStart--
+        numStart = intStart
+      }
+      const numStr = s.slice(numStart, end)
+      if (!numStr || numStr.length > 22) {
+        floor = match.index + match[0].length
+        continue
+      }
+      const num = parseFloat(numStr)
+      if (!Number.isFinite(num)) {
+        floor = match.index + match[0].length
+        continue
+      }
+      const unit = match[1].toUpperCase()
+      const mult = unit === 'TB' || unit === 'TIB' ? 1024 ** 4
+        : unit === 'GB' || unit === 'GIB' ? 1024 ** 3
+        : unit === 'MB' || unit === 'MIB' ? 1024 ** 2
+        : 1024
+      const sizeBytes = Math.round(num * mult)
+      return { sizeStr: `${num} ${unit.replace('IB','B')}`, sizeBytes }
+    }
+    return { sizeStr: null, sizeBytes: null }
   } catch (_) { return { sizeStr: null, sizeBytes: null } }
 }
 
