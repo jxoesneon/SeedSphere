@@ -476,13 +476,13 @@ class MockIPFSNode extends _i1.Mock implements _i8.IPFSNode {
           as _i10.Future<bool>);
 
   @override
-  _i10.Future<void> publishIPNS(String? cid, {required String? keyName}) =>
+  _i10.Future<String> publishIPNS(String? cid, {required String? keyName}) =>
       (super.noSuchMethod(
             Invocation.method(#publishIPNS, [cid], {#keyName: keyName}),
-            returnValue: _i10.Future<void>.value(),
-            returnValueForMissingStub: _i10.Future<void>.value(),
+            returnValue: _i10.Future<String>.value(''),
+            returnValueForMissingStub: _i10.Future<String>.value(''),
           )
-          as _i10.Future<void>);
+          as _i10.Future<String>);
 
   @override
   _i10.Future<void> importCAR(_i12.Uint8List? carFile) =>

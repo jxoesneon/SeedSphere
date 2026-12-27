@@ -101,13 +101,13 @@ class AuthService {
     final state =
         req.url.queryParameters['redirect'] ?? req.url.queryParameters['state'];
     final params = {
-      'client_id': _googleClientId!,
+      'client_id': _googleClientId,
       'redirect_uri': redirectUri,
       'response_type': 'code',
       'scope': 'openid email profile',
       'access_type': 'offline',
       'include_granted_scopes': 'true',
-      if (state != null) 'state': state,
+      'state': ?state,
     };
 
     final uri = Uri.https('accounts.google.com', '/o/oauth2/v2/auth', params);
