@@ -59,6 +59,7 @@ router/*.log
 # Bridge (Cloudflare Workers) Build Artifacts
 bridge/.wrangler/
 bridge/dist/
+bridge/coverage/
 
 # Gemini / Antigravity
 .gemini/
