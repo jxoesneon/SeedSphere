@@ -42,7 +42,11 @@ void main() {
     });
 
     test('scrape returns results', () async {
-      final results = await scraper.scrape('tt1254207', title: 'Big Buck Bunny', year: 2008);
+      final results = await scraper.scrape(
+        'tt1254207',
+        title: 'Big Buck Bunny',
+        year: 2008,
+      );
       expect(results, isNotEmpty);
       expect(results.first['seeders'], 10);
       expect(results.first['provider'], 'PirateBay');

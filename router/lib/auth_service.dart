@@ -98,7 +98,8 @@ class AuthService {
     }
 
     final redirectUri = '${_baseUrl(req)}/api/auth/google/callback';
-    final state = req.url.queryParameters['redirect'] ?? req.url.queryParameters['state'];
+    final state =
+        req.url.queryParameters['redirect'] ?? req.url.queryParameters['state'];
     final params = {
       'client_id': _googleClientId!,
       'redirect_uri': redirectUri,

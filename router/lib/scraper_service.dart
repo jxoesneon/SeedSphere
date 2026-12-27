@@ -105,8 +105,11 @@ class ScraperService {
       // This helps the normalizer and verifier perform better.
       if (raw['title'] == null && title != null) raw['title'] = title;
       if (raw['year'] == null && year != null) raw['year'] = year;
-      
-      return MetadataNormalizer.normalize(raw, raw['provider'] ?? 'MultiScraper').toJson();
+
+      return MetadataNormalizer.normalize(
+        raw,
+        raw['provider'] ?? 'MultiScraper',
+      ).toJson();
     }).toList();
     // Filter out invalid streams
     final validStreams = normalized
