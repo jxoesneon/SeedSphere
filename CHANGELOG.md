@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.3.27] - 2026-12-26 (Stremio Configuration Fix & Security Patch Release)
+
+### Bug Fixes
+
+- **Stremio Addon Configuration (#63, #199)**:
+  - Added `GET /configure` redirect to `/configure.html` (preserving query parameters) in `router/bin/server.dart` and `router/lib/addon_service.dart`, plus `/u/<userId>/configure` and variant `/configure` routes in `AddonService`.
+  - Respected `x-forwarded-proto` and `host` headers in `_userManifestHandler` and used root `/configure` for the public manifest.
+  - Added `GET /configure` and `GET /:config/configure` redirects to the router configuration portal in `bridge/src/index.ts`.
+- **Router CI Compatibility**: Resolved Dart 3.14 formatting and analyzer issues in `router/lib/auth_service.dart` and `router/test/p2p_node_test.mocks.dart`.
+
+### Security & Dependencies
+
+- **Bridge (`/bridge`)**: Updated `hono` (`4.13.16`, #177), `undici` (`8.14.1`, #186), `source-map-js` (`1.3.0`, #188), and `vite` (`8.4.4`, #190).
+- **Legacy (`/legacy`)**: Updated `nodemailer` (`10.1.4`, #172), `body-parser` (`2.4.0`, #175), `follow-redirects` (`1.16.3`, #178), `source-map-js` (`1.3.0`, #185), `ip-address` (`10.7.7`, #187), and `vite` (`8.4.4`, #189).
+- **CI Workflows**: Updated GitHub Actions group (`dart-lang/setup-dart` `1.8.2` et al., #182).
+- **Version Alignment**: Synchronized all subprojects (`router`, `gardener`, `seedsphere_core`, `bridge`, `legacy`) to `2.3.27`.
+
 ## [2.3.0] - 2026-03-16 (Zero-Vulnerability Milestone)
 
 ### Security & Dependencies (v2.3.0)
