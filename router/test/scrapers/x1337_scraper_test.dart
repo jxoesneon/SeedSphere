@@ -20,7 +20,8 @@ void main() {
           );
         }
 
-        if (request.url.host.contains('1337x') || request.url.host.contains('1377x')) {
+        if (request.url.host.contains('1337x') ||
+            request.url.host.contains('1377x')) {
           final path = request.url.path;
           if (path.contains('/search/')) {
             return http.Response('''
@@ -48,7 +49,11 @@ void main() {
     });
 
     test('scrape follows links and returns magnets', () async {
-      final results = await scraper.scrape('ttmovie', title: 'The Matrix', year: 1999);
+      final results = await scraper.scrape(
+        'ttmovie',
+        title: 'The Matrix',
+        year: 1999,
+      );
       // "The Matrix 1999 1080p" matches "The Matrix" (1999) -> Pass
       // "The Matrix Reloaded" matches "The Matrix" -> Fails word check or safe extras (Reloaded)
       expect(results, isNotEmpty);

@@ -27,8 +27,8 @@ void main() {
       mockEvents = MockEventService();
       mockConfig = MockAppConfig();
       scraperService = ScraperService(
-        mockTrackers, 
-        config: mockConfig, 
+        mockTrackers,
+        config: mockConfig,
         eventService: mockEvents,
       );
     });

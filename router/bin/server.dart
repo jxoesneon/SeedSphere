@@ -132,6 +132,7 @@ final _router = Router()
     '/device/<id>',
     (Request req, String id) => deviceController.unlink(req, id, context),
   ) // Legacy
+  ..get('/configure', _publicConfigureHandler)
   ..get('/u/<userId>/configure', _userConfigureHandler)
   ..get('/api/heartbeat/<gardenerId>', _heartbeatHandler)
   ..post('/api/telemetry', (Request req) => telemetryController.handle(req))
@@ -161,11 +162,18 @@ ServerContext _services(Request request) =>
 /// User-specific manifest handler for legacy /u/{userId}/manifest.json route.
 Future<Response> _userManifestHandler(Request req, String userId) async {
   final services = _services(req);
-  final scheme = req.requestedUri.scheme;
-  final host = req.requestedUri.host;
+  final scheme =
+      req.headers['x-forwarded-proto']?.split(',').first.trim() ??
+      req.requestedUri.scheme;
+  final host = req.headers['host'] ?? req.requestedUri.host;
   final port = req.requestedUri.port;
-  final portString = (port == 80 || port == 443) ? '' : ':$port';
-  final baseUrl = '$scheme://$host$portString/u/$userId';
+  final hasPortInHost = host.contains(':');
+  final portString = (hasPortInHost || port == 80 || port == 443)
+      ? ''
+      : ':$port';
+  final baseUrl = userId == 'public'
+      ? '$scheme://$host$portString'
+      : '$scheme://$host$portString/u/$userId';
 
   // Generate a personalized manifest with configuration hints
   final manifest = await services.addon.generateManifest(
@@ -535,6 +543,14 @@ Response _eventsHandler(Request req, String gardenerId) {
   return services.events.sseResponse(stream);
 }
 
+/// Handler for the Stremio-triggered public configuration redirect.
+Response _publicConfigureHandler(Request req) {
+  final query = req.url.query;
+  return Response.found(
+    query.isEmpty ? '/configure.html' : '/configure.html?$query',
+  );
+}
+
 /// Handler for the Stremio-triggered configuration redirect.
 Response _userConfigureHandler(Request req, String userId) {
   // Redirect to the actual configure.html with the userId passed as 'id'
@@ -860,15 +876,15 @@ Future<Response> _taskResultHandler(Request req) async {
   final services = _services(req);
   try {
     final body = jsonDecode(await req.readAsString());
-    
+
     // Check for the new Direct Task format (used by DistributedScraper)
     if (body.containsKey('taskId') && body.containsKey('results')) {
       final taskId = body['taskId'] as String;
       final rawResults = body['results'] as List<dynamic>;
       final results = rawResults.map((e) => e as Map<String, dynamic>).toList();
-      
+
       print('[P2P] Received result for task $taskId. Count: ${results.length}');
-      
+
       DistributedScraperService.handleResult(taskId, results);
       return Response.ok(jsonEncode({'ok': true}));
     }

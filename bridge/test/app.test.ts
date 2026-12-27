@@ -33,4 +33,16 @@ describe('Bridge Application', () => {
         const data = await res.json();
         expect(data).toHaveProperty('streams');
     });
+
+    it('GET /configure should redirect to router configuration portal', async () => {
+        const res = await app.request('/configure', {}, mockEnv);
+        expect(res.status).toBe(302);
+        expect(res.headers.get('location')).toBe('http://router/configure');
+    });
+
+    it('GET /:config/configure should redirect with config query param', async () => {
+        const res = await app.request('/auto_proxy=on/configure', {}, mockEnv);
+        expect(res.status).toBe(302);
+        expect(res.headers.get('location')).toBe('http://router/configure?config=auto_proxy%3Don');
+    });
 });

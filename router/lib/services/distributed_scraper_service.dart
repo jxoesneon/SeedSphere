@@ -33,7 +33,9 @@ class DistributedScraperService extends ScraperService {
     int? year,
   }) async {
     final decodedId = Uri.decodeComponent(id);
-    print('[DistributedScraper] getStreams($type, $decodedId, title=$title, year=$year) for user=$userId');
+    print(
+      '[DistributedScraper] getStreams($type, $decodedId, title=$title, year=$year) for user=$userId',
+    );
 
     // 1. Check Cache (24h)
     final cached = _db.getScrapCache(decodedId);
@@ -49,9 +51,15 @@ class DistributedScraperService extends ScraperService {
     if (effectiveTitle == null && decodedId.startsWith('tt')) {
       try {
         // Strip season:episode for Cinemeta metadata fetch (e.g. tt123:1:1 -> tt123)
-        final baseId = decodedId.contains(':') ? decodedId.split(':')[0] : decodedId;
-        final uri = Uri.parse('https://v3-cinemeta.strem.io/meta/$type/$baseId.json');
-        final resp = await httpClient.get(uri).timeout(const Duration(seconds: 3));
+        final baseId = decodedId.contains(':')
+            ? decodedId.split(':')[0]
+            : decodedId;
+        final uri = Uri.parse(
+          'https://v3-cinemeta.strem.io/meta/$type/$baseId.json',
+        );
+        final resp = await httpClient
+            .get(uri)
+            .timeout(const Duration(seconds: 3));
         if (resp.statusCode == 200) {
           final data = jsonDecode(resp.body);
           final meta = data['meta'];
@@ -61,7 +69,9 @@ class DistributedScraperService extends ScraperService {
             if (releaseInfo != null) {
               effectiveYear = int.tryParse(releaseInfo.split('-')[0]);
             }
-            print('[DistributedScraper] Enriched metadata from Cinemeta: $effectiveTitle ($effectiveYear)');
+            print(
+              '[DistributedScraper] Enriched metadata from Cinemeta: $effectiveTitle ($effectiveYear)',
+            );
           }
         }
       } catch (e) {
@@ -107,7 +117,9 @@ class DistributedScraperService extends ScraperService {
     }
 
     // 3. Delegate Task
-    print('[DistributedScraper] Delegating scrape $decodedId to $targetGardener');
+    print(
+      '[DistributedScraper] Delegating scrape $decodedId to $targetGardener',
+    );
     final completer = Completer<List<Map<String, dynamic>>>();
     final taskId = '${DateTime.now().millisecondsSinceEpoch}_$decodedId';
 
@@ -132,7 +144,7 @@ class DistributedScraperService extends ScraperService {
       );
 
       if (timedOut) {
-         return _informativeStream(
+        return _informativeStream(
           'Scrape Timeout',
           'Gardener did not respond in time. Please try again.',
         );
@@ -145,7 +157,9 @@ class DistributedScraperService extends ScraperService {
         );
       }
 
-      final cappedResults = results.length > 40 ? results.take(40).toList() : results;
+      final cappedResults = results.length > 40
+          ? results.take(40).toList()
+          : results;
       _db.setScrapCache(decodedId, cappedResults);
       return cappedResults;
     } catch (e) {
@@ -200,7 +214,9 @@ class DistributedScraperService extends ScraperService {
     });
 
     try {
-      final results = await completer.future.timeout(const Duration(seconds: 15));
+      final results = await completer.future.timeout(
+        const Duration(seconds: 15),
+      );
       if (results.isNotEmpty) _db.setScrapCache(cacheKey, results);
       return results;
     } catch (e) {
@@ -217,7 +233,8 @@ class DistributedScraperService extends ScraperService {
     }
   }
 
-  static final Map<String, Completer<List<Map<String, dynamic>>>> _pendingTasks = {};
+  static final Map<String, Completer<List<Map<String, dynamic>>>>
+  _pendingTasks = {};
 
   /// Called by the Task Result API endpoint to complete a pending scrape task.
   static void handleResult(String taskId, List<Map<String, dynamic>> results) {
@@ -240,10 +257,11 @@ class DistributedScraperService extends ScraperService {
       },
       {
         'name': 'SeedSphere Player Test',
-        'title': '🎬 Play Test Video (Secure HTTPS)\nUse this to confirm the Stremio player is working.',
+        'title':
+            '🎬 Play Test Video (Secure HTTPS)\nUse this to confirm the Stremio player is working.',
         'url': testVideoUrl,
         'behaviorHints': {'bingeGroup': 'seedsphere-test'},
-      }
+      },
     ];
   }
 }

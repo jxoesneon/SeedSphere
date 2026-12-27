@@ -9,10 +9,7 @@ import 'package:test/test.dart';
 
 import 'scraper_service_test.mocks.dart';
 
-@GenerateMocks([
-  TrackerService,
-  AppConfig,
-])
+@GenerateMocks([TrackerService, AppConfig])
 void main() {
   group('ScraperService', () {
     late ScraperService service;
@@ -42,7 +39,11 @@ void main() {
         return http.Response('', 404);
       });
 
-      service = ScraperService(mockTrackers, config: mockConfig, client: mockClient);
+      service = ScraperService(
+        mockTrackers,
+        config: mockConfig,
+        client: mockClient,
+      );
     });
 
     test('probeProviders checks endpoints correctly', () async {
